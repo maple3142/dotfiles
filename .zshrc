@@ -318,7 +318,7 @@ if [[ -d ~/.poetry ]]; then
 fi
 
 # Rust (uses rustup)
-if [[ -a ~/.cargo/bin ]]; then
+if [[ -d ~/.cargo/bin ]]; then
     prepend_path $HOME/.cargo/bin
 fi
 
@@ -551,3 +551,6 @@ EOF
     shift
     SSH_ASKPASS_PASSWORD=$pwd SSH_ASKPASS=$askpass_helper SSH_ASKPASS_REQUIRE=force "$@"
 }
+
+# Extra zshrc for computer-specific zshrc not tracked in vcs
+[[ -x ~/.zshrc_extra ]] && source ~/.zshrc_extra
