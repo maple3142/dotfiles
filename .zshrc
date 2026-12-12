@@ -553,4 +553,4 @@ EOF
 }
 
 # Extra zshrc for computer-specific zshrc not tracked in vcs
-[[ -x ~/.zshrc_extra ]] && source ~/.zshrc_extra
+[[ -x ~/.zshrc_extra ]] && source ~/.zshrc_extra || true
