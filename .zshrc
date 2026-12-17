@@ -158,11 +158,12 @@ source $ZSHRC_PLUGINS_DIR/powerlevel10k/powerlevel10k.zsh-theme  # theme, can't 
 source ~/.p10k.zsh  # theme config
 source $ZSHRC_PLUGINS_DIR/zsh-defer/zsh-defer.plugin.zsh  # defer itself can't be deferred
 
-zsh-defer source $ZSHRC_SNIPPETS_DIR/omzp-sudo.zsh
-zsh-defer source $ZSHRC_SNIPPETS_DIR/fzf-key-bindings.zsh
+# Skip precmd hooks and prompt redraws for tasks that do not change the prompt.
+zsh-defer -mpr source $ZSHRC_SNIPPETS_DIR/omzp-sudo.zsh
+zsh-defer -mpr source $ZSHRC_SNIPPETS_DIR/fzf-key-bindings.zsh
 
-zsh-defer source $ZSHRC_PLUGINS_DIR/fzf-tab/fzf-tab.plugin.zsh
-zsh-defer -c $'
+zsh-defer -mpr source $ZSHRC_PLUGINS_DIR/fzf-tab/fzf-tab.plugin.zsh
+zsh-defer -mpr -c $'
     zstyle \':fzf-tab:complete:(cd|z|cat|bat|ls|eza|rg|fd|grep|vim|code):*\' fzf-preview \'if [[ -d $realpath ]]; then eza -1 --color=always $realpath; elif [[ -f $realpath ]]; then if $(file $realpath | grep -qe text); then head -c 1024 $realpath | bat -p -f --file-name $realpath; else file $realpath; fi; fi \'
     zstyle \':fzf-tab:complete:*:options\' fzf-preview
     zstyle \':fzf-tab:complete:*:argument-1\' fzf-preview
@@ -170,7 +171,7 @@ zsh-defer -c $'
 '
 
 zsh-defer source $ZSHRC_PLUGINS_DIR/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-zsh-defer -c 'FAST_HIGHLIGHT[chroma-man]='
+zsh-defer -mpr -c 'FAST_HIGHLIGHT[chroma-man]='
 
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 zsh-defer source $ZSHRC_PLUGINS_DIR/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
@@ -198,7 +199,7 @@ fpath+=$ZSHRC_PLUGINS_DIR/asdf/completions
 fpath+=$ZSHRC_COMPLETIONS_DIR/zsh-completions/src
 fpath+=$ZSHRC_COMPLETIONS_DIR/conda-zsh-completion
 autoload -Uz compinit
-zsh-defer compinit
+zsh-defer -mpr compinit
 
 compile-all() {
     autoload -Uz zrecompile
@@ -295,7 +296,7 @@ _fix_ssh_complete() {
         zstyle ':completion:*:(ssh|scp|sftp|rsh|rsync):*' hosts $h
     fi
 }
-zsh-defer _fix_ssh_complete
+zsh-defer -mpr _fix_ssh_complete
 
 # Lang
 export LANG=en_US.UTF-8
@@ -334,7 +335,7 @@ export ASDF_GOLANG_MOD_VERSION_ENABLED=false
 # e.g. MacOS HomeBrew: export MINICONDA_BASE="/opt/homebrew/Caskroom/miniconda/base" in ~/.zprofile
 export MINICONDA_BASE=${MINICONDA_BASE:-$HOME/miniconda3}
 if [[ -d $MINICONDA_BASE ]]; then
-    zsh-defer source $MINICONDA_BASE/etc/profile.d/conda.sh
+    zsh-defer -mpr source $MINICONDA_BASE/etc/profile.d/conda.sh
 fi
 
 ctf() {
@@ -409,7 +410,7 @@ if (( $+commands[zoxide] )) then
         zcompile $ZOXIDE_DIR/init.zsh
     fi
     alias zi >/dev/null && unalias zi
-    zsh-defer source $ZOXIDE_DIR/init.zsh
+    zsh-defer -mpr source $ZOXIDE_DIR/init.zsh
     alias cd=z
 fi
 
