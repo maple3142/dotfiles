@@ -153,6 +153,8 @@ ZSHRC_COMPLETIONS_DIR=$XDG_CONFIG_HOME/zshrc/completions
 [[ ! -d $ZSHRC_PLUGINS_DIR ]] && mkdir -p $ZSHRC_PLUGINS_DIR
 [[ ! -d $ZSHRC_COMPLETIONS_DIR ]] && mkdir -p $ZSHRC_COMPLETIONS_DIR
 
+# set here because HIST_STAMPS affects omzl-history.zsh
+HIST_STAMPS=yyyy-mm-dd
 source $ZSHRC_SNIPPETS_DIR/omzl-history.zsh  # this sets some history options, so it can't be deferred
 source $ZSHRC_PLUGINS_DIR/powerlevel10k/powerlevel10k.zsh-theme  # theme, can't be deferred
 source ~/.p10k.zsh  # theme config
@@ -209,6 +211,7 @@ compile-all() {
     done
     zrecompile -pq "$HOME/.zshrc"
     zrecompile -pq "$HOME/.p10k.zsh"
+    zrecompile -pq "$HOME/.zcompdump"
 }
 
 # GPG TTY
@@ -273,7 +276,6 @@ _prompt_title_hook
 
 # Zsh settings
 ZSH_DISABLE_COMPFIX=true
-HIST_STAMPS=yyyy-mm-dd
 HISTSIZE=500000
 SAVEHIST=500000
 WORDCHARS='*?_-.[]~&;!#$%^(){}<>|'  # removed = and / then add |
@@ -368,7 +370,7 @@ ctf() {
 
 # CHROME_PATH
 if (( $+commands[chromium] )) then
-    export CHROME_PATH=$(whence -p chromium)
+    export CHROME_PATH=$commands[chromium]
 fi
 
 # Aliases
