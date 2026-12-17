@@ -164,20 +164,6 @@ source $ZSHRC_PLUGINS_DIR/zsh-defer/zsh-defer.plugin.zsh  # defer itself can't b
 zsh-defer -mpr source $ZSHRC_SNIPPETS_DIR/omzp-sudo.zsh
 zsh-defer -mpr source $ZSHRC_SNIPPETS_DIR/fzf-key-bindings.zsh
 
-zsh-defer -mpr source $ZSHRC_PLUGINS_DIR/fzf-tab/fzf-tab.plugin.zsh
-zsh-defer -mpr -c $'
-    zstyle \':fzf-tab:complete:(cd|z|cat|bat|ls|eza|rg|fd|grep|vim|code):*\' fzf-preview \'if [[ -d $realpath ]]; then eza -1 --color=always $realpath; elif [[ -f $realpath ]]; then if $(file $realpath | grep -qe text); then head -c 1024 $realpath | bat -p -f --file-name $realpath; else file $realpath; fi; fi \'
-    zstyle \':fzf-tab:complete:*:options\' fzf-preview
-    zstyle \':fzf-tab:complete:*:argument-1\' fzf-preview
-    zstyle \':completion:*\' menu select
-'
-
-zsh-defer source $ZSHRC_PLUGINS_DIR/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-zsh-defer -mpr -c 'FAST_HIGHLIGHT[chroma-man]='
-
-ZSH_AUTOSUGGEST_MANUAL_REBIND=1
-zsh-defer source $ZSHRC_PLUGINS_DIR/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-
 source $ZSHRC_PLUGINS_DIR/asdf/asdf.sh  # defer this would affect things like node, python versions...
 
 USE_UPSTREAM_GIT_COMPLETION=${USE_UPSTREAM_GIT_COMPLETION:=0}
@@ -200,8 +186,23 @@ fpath+=$ZSHRC_COMPLETIONS_DIR
 fpath+=$ZSHRC_PLUGINS_DIR/asdf/completions
 fpath+=$ZSHRC_COMPLETIONS_DIR/zsh-completions/src
 fpath+=$ZSHRC_COMPLETIONS_DIR/conda-zsh-completion
+# compinit -> fzf-tab -> highlighting -> autosuggestions
 autoload -Uz compinit
 zsh-defer -mpr compinit
+
+zsh-defer -mpr source $ZSHRC_PLUGINS_DIR/fzf-tab/fzf-tab.plugin.zsh
+zsh-defer -mpr -c $'
+    zstyle \':fzf-tab:complete:(cd|z|cat|bat|ls|eza|rg|fd|grep|vim|code):*\' fzf-preview \'if [[ -d $realpath ]]; then eza -1 --color=always $realpath; elif [[ -f $realpath ]]; then if $(file $realpath | grep -qe text); then head -c 1024 $realpath | bat -p -f --file-name $realpath; else file $realpath; fi; fi \'
+    zstyle \':fzf-tab:complete:*:options\' fzf-preview
+    zstyle \':fzf-tab:complete:*:argument-1\' fzf-preview
+    zstyle \':completion:*\' menu select
+'
+
+zsh-defer source $ZSHRC_PLUGINS_DIR/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+zsh-defer -mpr -c 'FAST_HIGHLIGHT[chroma-man]='
+
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+zsh-defer source $ZSHRC_PLUGINS_DIR/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
 
 compile-all() {
     autoload -Uz zrecompile
@@ -265,6 +266,7 @@ _prompt_title_hook() {
     local cwd=${PWD/#$HOME/'~'}
     # ~/.hidden/folder/apple/orange -> ~/.h/f/a/orange
     local parts=("${(@s|/|)cwd}")  # split by /, and keep empty parts
+    local i
     for (( i = 1; i < ${#parts}; i++ )); do
         [[ ${parts[i]} =~ '(\.?.)' ]] && parts[i]=${match[1]}
     done
@@ -412,8 +414,7 @@ if (( $+commands[zoxide] )) then
         zcompile $ZOXIDE_DIR/init.zsh
     fi
     alias zi >/dev/null && unalias zi
-    zsh-defer -mpr source $ZOXIDE_DIR/init.zsh
-    alias cd=z
+    zsh-defer -mpr -c 'source "$ZOXIDE_DIR/init.zsh" && (( $+functions[z] )) && alias cd=z'
 fi
 
 # Rclone remember password
@@ -508,10 +509,8 @@ msgpackd() {
 }
 
 dotenv () {
-    set -a
-    local file=${1:-.env}
-    [ -f "$file" ] && source "$file"
-    set +a
+    setopt localoptions allexport
+    source "${${1:-.env}:a}"
 }
 
 myip () {
@@ -519,9 +518,9 @@ myip () {
     if [[ ! $# -eq 1 ]]; then
         if (( $+commands[curl] )) then
             method=ipinfo
-        elif (( $+commands[bash] )) then
-            method=cf1
         elif (( $+commands[nc] )) then
+            method=cf1
+        elif (( $+commands[bash] )) then
             method=cf2
         fi
     fi
