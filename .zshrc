@@ -418,13 +418,20 @@ fi
 
 # Rclone remember password
 if (( $+commands[rclone] )) then
+    # avoid exporting to arbitrary subprocess
+    typeset -g +x RCLONE_CONFIG_PASS
     rclone() {
-        if [ -z "${RCLONE_CONFIG_PASS}" ]; then
-            echo -n 'Enter Rclone config password: '
-            read -s RCLONE_CONFIG_PASS && export RCLONE_CONFIG_PASS=$RCLONE_CONFIG_PASS
-            echo
+        if [[ -z $RCLONE_CONFIG_PASS ]]; then
+            local password
+            print -nu2 'Enter Rclone config password: '
+            if ! IFS= read -rs password; then
+                print -u2
+                return 1
+            fi
+            print -u2
+            RCLONE_CONFIG_PASS=$password
         fi
-        command rclone "$@"
+        RCLONE_CONFIG_PASS=$RCLONE_CONFIG_PASS command rclone "$@"
     }
 fi
 
